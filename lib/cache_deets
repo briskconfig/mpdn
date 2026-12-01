@@ -9,6 +9,12 @@ function get-metadata() {
 	printf "${metadata[1]}" > $CACHE/ALBUM
 	printf "${metadata[2]}" > $CACHE/TITLE
 	echo -e "${metadata[3]}"| awk '{print $3}' > $CACHE/TIME
-	echo -e "${metadata[*]}"| grep -o '([[:digit:]]\+%)'        | awk -F'\\(|%' '{print $2}' > $CACHE/PERCENT
-	echo -e "${metadata[*]}"| grep -o '\[paused\]\|\[playing\]' | sed -e 's/\[//g' -e 's/\]//g' > $CACHE/STATUS
+	echo -e "${metadata[*]}"| grep -o  '([[:digit:]]\+%)'        | awk -F'\\(|%' '{print $2}' > $CACHE/PERCENT
+	echo -e "${metadata[*]}"| grep -io '\[paused\]\|\[playing\]' | sed -e 's/\[//g' -e 's/\]//g' > $CACHE/STATUS
+}
+
+function from-playerctl() {
+	local IFS=$'\n'
+	local playercmd="{{ artist }}::{{ album }}::{{ title }}::[{{ status }}] #0/0   {{ duration(position) }}/{{ duration(mpris:length)}} (XX%)::volume: 100% repeat: {{ loop }} random: {{ shuffle }} single: off consume: off"
+	local -a metadata=(`playerctl --format |sed -e "s/::/\n/g"`)
 }
