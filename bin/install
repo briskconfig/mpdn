@@ -3,7 +3,7 @@
 function mpdn-install() {
 	[[ `curl --help 2>/dev/null` ]] || return 3
 	
-	local checksum='53748cf8cbcd1c88cd4be9e775b2044e'
+	local checksum='dfe77e4decdda616e620dcc994ca3045'
 	local url='https://github.com/briskconfig/mpdn/releases/download/v1.1.1/mpdn_v1.1.1.txz'
 	local XH=${XDG_CONFIG_HOME:=$HOME/.config}
 	local payload=$(mktemp) || return 3
