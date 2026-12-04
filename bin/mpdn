@@ -35,7 +35,7 @@ function main() {
 
 	[[ -d $CACHE   ]] || mkdir -vp "$CACHE"
 
-	if [[ "$1" -eq 'pause' ]]
+	if [[ "$1" == 'pause' ]]
 	then
 		mpc pause &>/dev/null
 		playerctl pause &>/dev/null
