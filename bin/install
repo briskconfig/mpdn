@@ -4,18 +4,24 @@ function mpdn-install() {
 	[[ `curl --help 2>/dev/null` ]] || return 3
 	
 	local checksum='a66022d10e2cc530e7c8ee7b38c595f2'
-	local url='https://github.com/briskconfig/mpdn/releases/download/1.0.1/mpdn_v1.0.1.txz'
+	local url='https://github.com/briskconfig/mpdn/releases/download/v1.1.1/mpdn_v1.1.1.txz'
 	local XH=${XDG_CONFIG_HOME:=$HOME/.config}
 	local payload=$(mktemp) || return 3
-	local target="/usr/bin/mpdn"
+	local path_mpdn="/usr/bin/mpdn"
+	local path_lock="/usr/bin/lock"
 	
 	curl -#Lo "$payload" "$url"
 	[[ `md5sum -b "$payload" | awk '{print $1}'` == $checksum ]] || { rm "$payload"; return 2; }
 	[[ -d "$XH/mpdn" ]] || mkdir -pv "$XH/mpdn"
 	tar -xJf "$payload" -C "$XH/mpdn"
 
-	[[ -d "$HOME/.local/bin" ]] && target="$HOME/.local/bin/mpdn"
-	ln -sf $XH/mpdn/bin/mpdn "$target"
+	[[ -d "$HOME/.local/bin" ]] && {
+		path_mpdn="$HOME/.local/bin/mpdn"
+		path_lock="$HOME/.local/bin/lock"
+	}
+
+	ln -sf $XH/mpdn/bin/mpdn "$path_mpdn"
+	ln -sf $XH/mpdn/bin/lock "$path_lock"
 	
 	rm "$payload"
 }
