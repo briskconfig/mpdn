@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+function next-notification() {
+	[[ $# -ne 2 ]] && return 4
+
+	local player=`get-player`
+
+	case $player in
+		'mpd')
+			mpc next &>/dev/null &
+			check-notification "$1" "$2" &
+		;;
+		*)
+			playerctl -p ${player} next
+			check-notification "$1" "$2" &
+		;;
+	esac
+}

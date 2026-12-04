@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+function prev-notification() {
+	[[ $# -ne 2 ]] && return 4
+
+	local player=`get-player`
+
+	case $player in
+		'mpd')
+			mpc prev &>/dev/null &
+			check-notification "$1" "$2" &
+		;;
+		*)
+			playerctl -p ${player} previous
+			check-notification "$1" "$2" &
+		;;
+	esac
+}

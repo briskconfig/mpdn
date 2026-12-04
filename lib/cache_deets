@@ -1,20 +1,59 @@
 #!/usr/bin/env bash
 
 function get-metadata() {
+	local -a metadata
 	local CACHE="$1"
 	local IFS=$'\n'
-	local -a metadata=(`mpc --format "%artist%\n%album%\n%title%|head -4"`)
+	local player=`get-player`
+
+	case $player in
+		'mpd')
+			metadata=(`from-mpd`)
+			;;
+		*)
+			metadata=(`from-playerctl ${player}`)
+			;;
+	esac
+
 
 	printf "${metadata[0]}" > $CACHE/ARTIST
 	printf "${metadata[1]}" > $CACHE/ALBUM
 	printf "${metadata[2]}" > $CACHE/TITLE
 	echo -e "${metadata[3]}"| awk '{print $3}' > $CACHE/TIME
-	echo -e "${metadata[*]}"| grep -o  '([[:digit:]]\+%)'        | awk -F'\\(|%' '{print $2}' > $CACHE/PERCENT
+	_calc-percent $CACHE > $CACHE/PERCENT
+	# echo -e "${metadata[*]}"| grep -o  '([[:digit:]]\+%)'        | awk -F'\\(|%' '{print $2}' > $CACHE/PERCENT
 	echo -e "${metadata[*]}"| grep -io '\[paused\]\|\[playing\]' | sed -e 's/\[//g' -e 's/\]//g' > $CACHE/STATUS
 }
 
 function from-playerctl() {
 	local IFS=$'\n'
 	local playercmd="{{ artist }}::{{ album }}::{{ title }}::[{{ status }}] #0/0   {{ duration(position) }}/{{ duration(mpris:length)}} (XX%)::volume: 100% repeat: {{ loop }} random: {{ shuffle }} single: off consume: off"
-	local -a metadata=(`playerctl --format |sed -e "s/::/\n/g"`)
+	local -a metadata=(`playerctl -p "$1" metadata --format ${playercmd}|sed -e "s/::/\n/g"`)
+
+	for l in ${metadata[@]}
+	do
+	   echo "$l"
+	done
+}
+
+function from-mpd() {
+	mpc --format "%artist%\n%album%\n%title%|head -4"
+}
+
+function _calc-percent() {
+	local cache="$1" 
+	local raw=`cat ${cache}/TIME`
+	local elapsed=$(_to-seconds `echo ${raw} | awk -F'/' '{print $1}'`)
+	local total=$(_to-seconds `echo ${raw}   | awk -F'/' '{print $NF}'`)
+
+	# printf "RAW: ${raw}\nELAPSED: ${elapsed}\nTOTAL: ${total}\n"  # NOTE: DEBUG
+	echo "scale=2; $elapsed / $total * 100" |bc| awk -F'.' '{print $1}'
+}
+
+function _to-seconds() {
+	local timestamp="$1" 
+	local remain=`echo ${timestamp} | awk -F':' '{print $NF}'`
+	local mins=`echo ${timestamp}   | awk -F':' '{print $1}'`
+
+	echo "$((mins * 60)) + remain" | bc
 }

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+function get-player() {
+	local player
+	local -a supported=('spotify' 'ricercar')
+
+	[[ `mpc status` =~ 'laying' ]] && player=mpd
+	for p in `playerctl -l`
+	do
+		[[ ${supported[@]} =~ $p ]] && { player=$p ; break ; }
+	done
+
+	echo ${player}
+}

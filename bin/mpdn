@@ -23,8 +23,11 @@ function main() {
 	source ${here}/../lib/check_notification
 	source ${here}/../lib/clear
 	source ${here}/../lib/get_config
+	source ${here}/../lib/get_player
+	source ${here}/../lib/next_notification
 	source ${here}/../lib/notify
 	source ${here}/../lib/playback_notification
+	source ${here}/../lib/prev_notification
 	source ${here}/../lib/update_notification
 
 	local CACHE=`get-config cache`
@@ -38,8 +41,8 @@ function main() {
 			c) clear-notification "$ID" ; exit $? ;;
 			h) help-text ; exit 0 ;;
 			k) check-notification "$CACHE" "$ID" ; exit $? ;;
-			n) mpc next &>/dev/null ; check-notification "$CACHE" "$ID" ; exit $? ;;
-			p) mpc prev &>/dev/null ; check-notification "$CACHE" "$ID" ; exit $? ;;
+			n) next-notification "$CACHE" "$ID" ; exit $? ;;
+			p) prev-notification "$CACHE" "$ID" ; exit $? ;;
 			P) playback-notification "$CACHE" "$ID" ; exit $? ;;
 			*) help-text ; exit 9 ;;
 		esac
