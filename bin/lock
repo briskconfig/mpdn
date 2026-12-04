@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+
+mpdn pause
+hyprlock -c $XH/hypr/config.d/lock/lock.conf &>/dev/null &

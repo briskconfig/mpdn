@@ -35,6 +35,12 @@ function main() {
 
 	[[ -d $CACHE   ]] || mkdir -vp "$CACHE"
 
+	if [[ "$1" -eq 'pause' ]]
+	then
+		mpc pause &>/dev/null
+		playerctl pause &>/dev/null
+	fi
+
 	while getopts "chknpP" opt
 	do
 		case ${opt} in
